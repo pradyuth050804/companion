@@ -3,10 +3,12 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform } from '
 import { useRouter } from 'expo-router';
 import Card from '@/components/Card';
 import Button from '@/components/Button';
+import Footer from '@/components/Footer';
 import { colors, spacing, typography, borderRadius, shadows } from '@/constants/theme';
 import { User, FileText, CreditCard, Bell, LogOut, ChevronRight } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useStore } from '@/store/useStore';
+import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -14,6 +16,7 @@ export default function ProfileScreen() {
   const companionReport = useStore((state) => state.companionReport);
   const reset = useStore((state) => state.reset);
   const setIsOnboarded = useStore((state) => state.setIsOnboarded);
+  const { headerPaddingTop, scrollPaddingBottom, contentPaddingHorizontal } = useResponsiveLayout();
 
   const userName = user?.name || 'Priya Sharma';
   const initial = userName.charAt(0).toUpperCase();
@@ -42,25 +45,24 @@ export default function ProfileScreen() {
 
   return (
     <View style={styles.container}>
-      <LinearGradient
-        colors={['#1B3B2B', '#0E2319']}
-        style={styles.header}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-      >
-        <Text style={styles.brandName}>MendRx Companio</Text>
-        <View style={styles.avatarContainer}>
-          <Text style={styles.avatarText}>{initial}</Text>
-        </View>
-        <Text style={styles.name}>{userName}</Text>
-        <Text style={styles.email}>{phone}</Text>
-      </LinearGradient>
-
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: scrollPaddingBottom, paddingHorizontal: contentPaddingHorizontal }]}
       >
+        <LinearGradient
+          colors={['#1B3B2B', '#0E2319']}
+          style={[styles.header, { paddingTop: headerPaddingTop, paddingHorizontal: contentPaddingHorizontal }]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+        >
+          <Text style={styles.brandName}>MendRx Companio</Text>
+          <View style={styles.avatarContainer}>
+            <Text style={styles.avatarText}>{initial}</Text>
+          </View>
+          <Text style={styles.name}>{userName}</Text>
+          <Text style={styles.email}>{phone}</Text>
+        </LinearGradient>
         <Card>
           <Text style={styles.sectionTitle}>Health Profile</Text>
           <View style={styles.profileItem}>
@@ -137,6 +139,7 @@ export default function ProfileScreen() {
         </View>
 
         <View style={{ height: spacing.xl }} />
+        <Footer />
       </ScrollView>
     </View>
   );
@@ -149,7 +152,6 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: spacing.xl,
-    paddingTop: Platform.OS === 'ios' ? 90 + spacing.xl : 70 + spacing.xl,
     paddingBottom: spacing.lg,
     borderBottomLeftRadius: borderRadius.xxl,
     borderBottomRightRadius: borderRadius.xxl,
