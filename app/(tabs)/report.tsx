@@ -27,7 +27,8 @@ export default function ReportScreen() {
   const loadReport = async () => {
     setLoading(true);
     try {
-      const data = await fetchMyReport(client?.id);
+      const identifier = client?.phone_number || client?.phoneNumber || client?.name;
+      const data = await fetchMyReport(identifier);
       setReport(data);
     } catch (error) {
       console.error(error);

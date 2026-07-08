@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import Button from '@/components/Button';
 import Input from '@/components/Input';
@@ -64,7 +64,7 @@ export default function LoginScreen() {
       const { error: verifyError } = await supabase.auth.verifyOtp({
         email: normalizedEmail,
         token: otp.trim(),
-        type: 'email',
+        type: 'magiclink',
       });
 
       if (verifyError) {
@@ -83,7 +83,7 @@ export default function LoginScreen() {
 
       setUser({
         id: client.id,
-        phone_number: client.phoneNumber || '',
+        phone_number: client.phone_number || client.phoneNumber || '',
         name: client.name,
         age: calculateAge(client.birthMonth),
         subscription_status: 'active',
@@ -94,12 +94,15 @@ export default function LoginScreen() {
       });
 
       try {
-        const sndPlan = await fetchMyPlan();
+        const identifier = client.phone_number || client.phoneNumber || client.name;
+        console.log('[Login] Fetching plans/reports with identifier:', identifier);
+        
+        const sndPlan = await fetchMyPlan(identifier);
         if (sndPlan) {
           setSndPlan(sndPlan);
         }
         
-        const report = await fetchMyReport();
+        const report = await fetchMyReport(identifier);
         if (report) {
           setCompanionReport(report);
         }
@@ -182,26 +185,35 @@ export default function LoginScreen() {
 
             {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-            <Button
-              title={otpSent ? 'Verify & Continue' : 'Send OTP'}
-              onPress={handleContinue}
-              disabled={!isValid || loading}
-              loading={loading}
-              style={styles.button}
-            />
-            {otpSent ? (
-              <Button
-                title="Use a different email"
-                onPress={() => {
-                  setOtpSent(false);
-                  setOtp('');
-                  setError('');
-                }}
-                disabled={loading}
-                variant="ghost"
-                style={styles.secondaryButton}
-              />
-            ) : null}
+            {loading && otpSent ? (
+              <View style={styles.bufferingContainer}>
+                <ActivityIndicator size="small" color={colors.primary} />
+                <Text style={styles.processingText}>Logging in</Text>
+              </View>
+            ) : (
+              <>
+                <Button
+                  title={otpSent ? 'Verify & Continue' : 'Send OTP'}
+                  onPress={handleContinue}
+                  disabled={!isValid || loading}
+                  loading={loading}
+                  style={styles.button}
+                />
+                {otpSent ? (
+                  <Button
+                    title="Use a different email"
+                    onPress={() => {
+                      setOtpSent(false);
+                      setOtp('');
+                      setError('');
+                    }}
+                    disabled={loading}
+                    variant="ghost"
+                    style={styles.secondaryButton}
+                  />
+                ) : null}
+              </>
+            )}
           </Card>
 
           <View style={styles.securityWrapper}>
@@ -279,6 +291,18 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
     textAlign: 'center',
     fontWeight: '500',
+  },
+  processingText: {
+    ...typography.body,
+    color: colors.primary,
+    fontWeight: '600',
+  },
+  bufferingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    marginVertical: spacing.md,
   },
   securityWrapper: {
     flexDirection: 'row',

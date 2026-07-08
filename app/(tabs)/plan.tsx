@@ -105,11 +105,12 @@ export default function PlanScreen() {
   useEffect(() => {
     async function loadPlan() {
       if (!client) return;
-      const plan = await fetchMyPlan();
+      const identifier = client.phone_number || client.phoneNumber || client.name;
+      const plan = await fetchMyPlan(identifier);
       if (plan) {
         setSndPlan(plan);
       }
-      const report = await fetchMyReport();
+      const report = await fetchMyReport(identifier);
       if (report) {
         setCompanionReport(report);
       }
