@@ -42,10 +42,10 @@ export async function fetchMyPlan(identifier?: string): Promise<SndPlan | null> 
     const { data: { session } } = await supabase.auth.getSession();
     console.log('[CompanionService] Has session:', !!session);
     
-    const url = new URL(`${API_BASE_URL}/companion/my-plan`);
+    let endpoint = `${API_BASE_URL}/companion/my-plan`;
     // Always pass identifier as fallback for testing
     if (identifier) {
-      url.searchParams.append('identifier', identifier);
+      endpoint += `?identifier=${encodeURIComponent(identifier)}`;
     }
 
     const headers: Record<string, string> = {
@@ -56,9 +56,9 @@ export async function fetchMyPlan(identifier?: string): Promise<SndPlan | null> 
       headers['Authorization'] = `Bearer ${session.access_token}`;
     }
 
-    console.log('[CompanionService] Fetching from:', url.toString());
+    console.log('[CompanionService] Fetching from:', endpoint);
 
-    const response = await fetch(url.toString(), {
+    const response = await fetch(endpoint, {
       method: 'GET',
       headers,
       cache: 'no-store', // Prevent browser caching of the plan
@@ -93,9 +93,9 @@ export async function fetchMyReport(identifier?: string): Promise<CompanionRepor
     
     const { data: { session } } = await supabase.auth.getSession();
     
-    const url = new URL(`${API_BASE_URL}/companion/my-report`);
+    let endpoint = `${API_BASE_URL}/companion/my-report`;
     if (identifier) {
-      url.searchParams.append('identifier', identifier);
+      endpoint += `?identifier=${encodeURIComponent(identifier)}`;
     }
 
     const headers: Record<string, string> = {
@@ -106,9 +106,9 @@ export async function fetchMyReport(identifier?: string): Promise<CompanionRepor
       headers['Authorization'] = `Bearer ${session.access_token}`;
     }
 
-    console.log('[CompanionService] Fetching report from:', url.toString());
+    console.log('[CompanionService] Fetching report from:', endpoint);
 
-    const response = await fetch(url.toString(), {
+    const response = await fetch(endpoint, {
       method: 'GET',
       headers,
       cache: 'no-store',
